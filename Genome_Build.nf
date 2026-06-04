@@ -1,11 +1,15 @@
+//Nextflow script for building genome index for RNA-seq analysis. This script downloads the reference genome and annotation files, and builds the genome index using HISAT2.
+
 // Default parameter input
-def species = "mus_musculus"
-def assembly = "GRCm39"
-def ensembl_release = "115"
-def outdir = "results"
-def outprefix = "genome_build"
-def fasta_url = "ftp://ftp.ensembl.org/pub/release-${ensembl_release}/fasta/${species}/dna/${species}.${assembly}.dna.primary_assembly.fa.gz"
-def gtf_url = "ftp://ftp.ensembl.org/pub/release-${ensembl_release}/gtf/${species}/${species}.${assembly}.${ensembl_release}.gtf.gz"
+params.outdir = "results"
+params.species = "mus_musculus"
+params.assembly = "GRCm39"
+params.ensembl_release = "115"
+params.gtf = "gencode.vM30.annotation.gtf"
+params.output_prefix = "genome_build"
+params.fasta_url = "ftp://ftp.ensembl.org/pub/release-${params.ensembl_release}/fasta/${params.species}/dna/${params.species}.${params.assembly}.dna.primary_assembly.fa.gz"
+params.gtf_url = "ftp://ftp.ensembl.org/pub/release-${params.ensembl_release}/gtf/${params.species}/${params.species}.${params.assembly}.${params.ensembl_release}.gtf.gz"
+
 
 // genom download process
 process download_genome {
@@ -14,12 +18,11 @@ process download_genome {
     path "genome.fa.gz"
     path "annotation.gtf.gz"
     script:
-    """    
-    wget -O genome.fa.gz ${fasta_url}
-    wget -O annotation.gtf.gz ${gtf_url}
     """
-}
-
+    wget -O genome.fa.gz ${params.fasta_url}
+    wget -O annotation.gtf.gz ${params.gtf_url}
+    """
+}    
 process build_genome_index {
     publishDir "results/genome"
     input:
